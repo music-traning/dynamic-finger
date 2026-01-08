@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dynamic Finger v5.2</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Noto+Sans+JP:wght@400;700&display=swap');
+
+        :root {
+            --primary: #0ff;
+            --accent: #f05;
+            --bg: #050505;
+            --panel-bg: rgba(10, 15, 20, 0.95);
+            --text-main: #fff;
+        }
+
+        body {
+            margin: 0; overflow: hidden; background: var(--bg);
+            font-family: 'Orbitron', sans-serif;
+            touch-action: none; height: 100vh; color: var(--text-main); user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #bg-effect {
+            position: absolute; width: 100%; height: 100%; z-index: 0;
+            background: radial-gradient(circle at 50% 50%, #112 0%, #000 100%);
+            opacity: 0.5;
+        }
+
+        /* --- UI ELEMENTS --- */
+        .chord-display {
+            position: absolute; top: 15%; width: 100%; text-align: center;
+            font-size: 3rem; font-weight: 900; color: rgba(255, 255, 255, 0.1);
+            z-index: 1; pointer-events: none; transition: all 0.1s;
+            text-shadow: 0 0 20px rgba(0,255,255,0.2);
+        }
+        .chord-active { color: rgba(0, 255, 255, 0.5); transform: scale(1.1); }
+
+        .lane { position: absolute; left: 0; width: 100%; height: 50%; transition: background 0.1s; }
+        #top-lane { top: 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        #bottom-lane { top: 50%; }
+
+        canvas#gameCanvas { position: absolute; top: 0; left: 0; z-index: 10; }
+
+        /* --- PANELS --- */
+        .panel-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 50; display: flex; justify-content: center; align-items: center;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+            transition: opacity 0.3s;
+        }
+        
+        .panel-box {
+            background: var(--panel-bg); border: 1px solid var(--primary);
+            padding: 15px; border-radius: 12px; width: 95%; max-width: 500px;
+            box-shadow: 0 0 30px rgba(0,255,255,0.15); text-align: center;
+            position: relative;
+            max-height: 85vh; overflow-y: auto;
+        }
+        .panel-box::-webkit-scrollbar { width: 5px; }
+        .panel-box::-webkit-scrollbar-track { background: #111; }
+        .panel-box::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+        h1 { margin: 5px 0; font-size: 1.5rem; letter-spacing: 2px; text-shadow: 0 0 10px var(--primary); }
+        .subtitle { font-family: 'Share Tech Mono', monospace; color: #888; margin-bottom: 10px; font-size: 0.8rem; }
+
+        #chart-wrapper { width: 100%; height: 100px; margin-bottom: 10px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 5px; box-sizing: border-box; }
+
+        .control-group { margin-bottom: 12px; text-align: left; border-top: 1px solid #333; padding-top: 5px; }
+        .label { font-size: 0.75rem; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+        
+        input[type=range] { width: 100%; height: 20px; accent-color: var(--accent); margin: 5px 0; cursor: pointer; display: block; }
+
+        .btn {
+            background: transparent; border: 1px solid var(--primary); color: var(--primary);
+            padding: 8px 5px; cursor: pointer; font-family: inherit; font-weight: bold;
+            transition: 0.2s; text-transform: uppercase; font-size: 0.7rem; border-radius: 4px;
+        }
+        .btn.active { background: var(--primary); color: #000; box-shadow: 0 0 10px var(--primary); }
+        
+        .btn-large {
+            width: 100%; padding: 15px; background: var(--primary); color: #000; border: none;
+            font-size: 1.2rem; margin-top: 10px; border-radius: 5px;
+            font-weight: 900; cursor: pointer;
+        }
+        .btn-large:hover { transform: scale(1.02); background: #fff; }
+
+        .btn-danger {
+            border-color: #f05; color: #f05; font-size: 0.7rem; padding: 5px 10px; margin-top: 5px;
+        }
+        .btn-danger:hover { background: rgba(255, 0, 85, 0.2); }
+
+        .btn-row { display: flex; gap: 5px; margin-top: 5px; }
+        .btn-row .btn { flex: 1; }
+
+        #player-stats { margin-bottom: 10px; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 8px; border-left: 3px solid var(--accent); text-align: left; }
+        .xp-bar-bg { width: 100%; height: 4px; background: #333; margin-top: 5px; border-radius: 2px; overflow: hidden; }
+        .xp-bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.5s; }
+
+        #hud { position: absolute; top: 10px; right: 20px; text-align: right; pointer-events: none; z-index: 20; display: none; }
+        #hud-debug { font-family: 'Share Tech Mono'; font-size: 0.7rem; color: #0ff; opacity: 0.8; margin-bottom: 5px; }
+        #hud-score { font-size: 2.5rem; font-weight: 900; line-height: 1; }
+        #hud-combo { font-size: 1.5rem; color: var(--primary); }
+
+        #visual-metro-indicator {
+            position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
+            width: 20px; height: 20px; background: #fff; border-radius: 50%;
+            box-shadow: 0 0 20px #fff; opacity: 0; pointer-events: none; z-index: 30; transition: opacity 0.05s;
+        }
+
+        #feedback-area { position: absolute; top: 40%; left: 20%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; z-index: 30; }
+        #feedback-main { font-size: 3rem; font-weight: 900; text-shadow: 0 0 10px #000; opacity: 0; }
+        #feedback-sub { font-size: 1.2rem; font-weight: bold; opacity: 0; margin-top: 5px; color: #fff; }
+
+        #result-screen { display: none; }
+        .result-score { font-size: 3rem; color: var(--primary); margin: 20px 0; }
+        .rank-badge { font-size: 5rem; font-weight: 900; color: var(--accent); text-shadow: 0 0 30px var(--accent); }
+
+        /* --- HELP BUTTON --- */
+        #btn-help {
+            position: absolute; top: 20px; right: 20px; width: 40px; height: 40px;
+            border-radius: 50%; border: 2px solid var(--primary); background: rgba(0,0,0,0.5);
+            color: var(--primary); font-size: 1.2rem; font-weight: bold; cursor: pointer;
+            z-index: 100; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 0 15px rgba(0,255,255,0.3); transition: 0.2s;
+        }
+        #btn-help:hover { background: var(--primary); color: #000; }
+
+        #help-modal { display: none; z-index: 200; }
+        .help-content { 
+            text-align: left; font-family: 'Noto Sans JP', sans-serif; font-size: 0.9rem; line-height: 1.6; 
+            max-height: 80vh; overflow-y: auto; padding-right: 10px;
+        }
+        .help-section { margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .help-section h3 { color: var(--primary); margin: 0 0 10px 0; font-family: 'Orbitron'; }
+        .help-section p { margin: 5px 0; color: #ccc; }
+        .help-key { display: inline-block; padding: 2px 6px; background: #333; border-radius: 4px; color: #fff; border: 1px solid #555; font-family: monospace; }
+        
+        .lang-toggle { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+        .lang-btn { background: none; border: 1px solid #555; color: #888; padding: 2px 10px; cursor: pointer; font-size: 0.8rem; }
+        .lang-btn.active { background: var(--primary); color: #000; border-color: var(--primary); }
+
+        /* --- FIXED FOOTER (VISIBILITY FIX) --- */
+        #app-footer {
+            position: absolute; bottom: 10px; width: 100%; text-align: center;
+            font-size: 0.7rem; color: #666; font-family: 'Share Tech Mono'; 
+            z-index: 60; /* ★修正: 最前面に戻す */
+            pointer-events: none; /* ★重要: クリックを透過させる */
+        }
+        #app-footer a { 
+            color: #888; text-decoration: none; transition: 0.2s; 
+            pointer-events: auto; /* ★重要: リンクだけクリック可能にする */
+        }
+        #app-footer a:hover { color: var(--primary); text-shadow: 0 0 5px var(--primary); }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="visual-metro-indicator"></div>
+    <div id="bg-effect"></div>
+    <div id="chord-display" class="chord-display"></div>
+    <div id="top-lane" class="lane"></div>
+    <div id="bottom-lane" class="lane"></div>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="feedback-area">
+        <div id="feedback-main"></div>
+        <div id="feedback-sub"></div>
+    </div>
+
+    <div id="hud">
+        <div id="hud-debug">INIT...</div>
+        <div id="hud-score">0</div>
+        <div id="hud-combo">0 COMBO</div>
+    </div>
+
+    <button id="menu-btn" class="btn" style="position:absolute; top:20px; left:20px; z-index:60; display:none; background:rgba(0,0,0,0.5);">MENU</button>
+    <button id="btn-help">?</button>
+
+    <div id="app-footer">
+        &copy; 2026 buro | <a href="https://note.com/jazzy_begin" target="_blank">note.com/jazzy_begin</a>
+    </div>
+
+    <div id="start-screen" class="panel-container">
+        <div class="panel-box">
+            <h1>DYNAMIC FINGER <span style="font-size:0.5em; color:var(--accent);">v5.2</span></h1>
+            <div class="subtitle">POLISHED GEM EDITION</div>
+
+            <div id="chart-wrapper"><canvas id="xpChart"></canvas></div>
+
+            <div id="player-stats">
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                    <span style="font-weight:bold; color:var(--primary);">PLAYER LEVEL</span>
+                    <span style="font-size:1.2rem; font-weight:900;">LV <span id="player-lvl">1</span> <span style="font-size:0.8rem; color:#888;">/ 99</span></span>
+                </div>
+                <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#aaa; margin-top:2px;">
+                    <span>NEXT: <span id="next-xp">100</span> XP</span>
+                    <span>TOTAL: <span id="total-xp">0</span></span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="label">SOUND & METRONOME</div>
+                <div class="btn-row">
+                    <button class="btn" id="btn-drum-toggle">DRUM: OFF</button>
+                    <button class="btn" id="btn-test-sound">🔊 TEST</button>
+                </div>
+                <div class="btn-row">
+                    <button class="btn active" id="btn-metro-0">CLICK OFF</button>
+                    <button class="btn" id="btn-metro-1">DOWN</button>
+                    <button class="btn" id="btn-metro-2">UP</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="label">
+                    <span>TRACK: <span id="song-disp">1</span></span>
+                    <span style="font-size:0.6rem; color:#aaa;">(CHORDS/KEY)</span>
+                </div>
+                <input type="range" id="song-slider" min="1" max="12" value="1">
+                <div style="font-size:0.8rem; color:#0ff; font-weight:bold;" id="song-name">Autumn Leaves</div>
+                <div style="font-size:0.7rem; color:#888;" id="song-info">Key: Gm</div>
+            </div>
+
+            <div class="control-group">
+                <div class="label">
+                    <span>CHART LV: <span id="lvl-disp">1</span> <span style="font-size:0.6rem; color:#f05;">(XP x<span id="xp-multiplier">1</span>)</span></span>
+                    <span id="lvl-badge" style="color:#fe0;">★☆☆</span>
+                </div>
+                <input type="range" id="level-slider" min="1" max="10" value="1">
+                <div style="font-size:0.8rem; color:#f05; font-weight:bold;" id="lvl-name">Beginner Step</div>
+            </div>
+
+            <div class="control-group">
+                <div class="label">BPM: <span id="bpm-disp">100</span></div>
+                <input type="range" id="bpm-slider" min="60" max="220" value="100">
+            </div>
+
+            <button class="btn-large" id="start-btn">START SESSION</button>
+            <div style="margin-top:20px; text-align:right;">
+                <button class="btn btn-danger" id="reset-btn">RESET SAVE DATA</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="panel-container">
+        <div class="panel-box">
+            <h1>SESSION CLEAR</h1>
+            <div class="rank-badge" id="result-rank">S</div>
+            <div class="result-score" id="result-score">000000</div>
+            
+            <div style="margin:20px 0; font-size:0.9rem; border-top:1px solid #333; padding-top:10px;">
+                <div>BASE XP: <span id="res-base-xp">0</span></div>
+                <div style="color:#f05;">LEVEL BONUS: x<span id="res-bonus">1</span></div>
+                <div style="font-size:1.5rem; font-weight:900; color:var(--primary); margin-top:5px;">+<span id="res-total-xp">0</span> XP</div>
+            </div>
+
+            <button class="btn-large" id="back-to-menu">CONTINUE</button>
+        </div>
+    </div>
+
+    <div id="help-modal" class="panel-container">
+        <div class="panel-box">
+            <div class="lang-toggle">
+                <button class="lang-btn active" id="lang-jp">JP</button>
+                <button class="lang-btn" id="lang-en">EN</button>
+            </div>
+            
+            <h1 style="font-size:1.2rem;">MANUAL / 操作指南</h1>
+            
+            <div class="help-content" id="help-text-jp">
+                <div class="help-section">
+                    <h3>🎯 目的 (Objective)</h3>
+                    <p>音楽に合わせて流れてくるノーツをタイミングよく叩き、XPを稼いで<strong>Lv99</strong>を目指すリズムトレーニングアプリです。</p>
+                </div>
+                <div class="help-section">
+                    <h3>🎮 操作 (Controls)</h3>
+                    <p><span style="color:#f05;">● 上レーン (赤)</span><br>
+                    PC: <span class="help-key">↑</span> または <span class="help-key">X</span><br>
+                    SP: 画面の<strong>上半分</strong>をタップ</p>
+                    <p><span style="color:#0ff;">● 下レーン (青)</span><br>
+                    PC: <span class="help-key">↓</span> または <span class="help-key">Z</span><br>
+                    SP: 画面の<strong>下半分</strong>をタップ</p>
+                </div>
+                <div class="help-section">
+                    <h3>⚙️ 設定 (Settings)</h3>
+                    <p><strong>TRACK:</strong> ジャズ・スタンダード進行のバッキング曲を選択します。</p>
+                    <p><strong>CHART LV:</strong> 譜面の難易度です。レベルが高いほど獲得XPが倍増します(Lv10で10倍)。</p>
+                    <p><strong>DRUM:</strong> リズム隊のON/OFF。コード感だけを練習したい場合はOFF推奨。</p>
+                </div>
+            </div>
+
+            <div class="help-content hidden" id="help-text-en">
+                <div class="help-section">
+                    <h3>🎯 Objective</h3>
+                    <p>A rhythm training app where you tap notes to the beat, earn XP, and aim for <strong>Player Level 99</strong>.</p>
+                </div>
+                <div class="help-section">
+                    <h3>🎮 Controls</h3>
+                    <p><span style="color:#f05;">● Top Lane (Red)</span><br>
+                    PC: <span class="help-key">Up Arrow</span> or <span class="help-key">X</span><br>
+                    Mobile: Tap <strong>Upper Half</strong> of screen</p>
+                    <p><span style="color:#0ff;">● Bottom Lane (Blue)</span><br>
+                    PC: <span class="help-key">Down Arrow</span> or <span class="help-key">Z</span><br>
+                    Mobile: Tap <strong>Lower Half</strong> of screen</p>
+                </div>
+                <div class="help-section">
+                    <h3>⚙️ Settings</h3>
+                    <p><strong>TRACK:</strong> Select a backing track based on Jazz Standards.</p>
+                    <p><strong>CHART LV:</strong> Difficulty of the note pattern. Higher levels give huge XP multipliers (up to 10x).</p>
+                    <p><strong>DRUM:</strong> Toggle drum sounds. Turn OFF to practice hearing changes with chords alone.</p>
+                </div>
+            </div>
+
+            <button class="btn-large" id="close-help">CLOSE</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA DEFINITIONS (DEFINED FIRST) ---
+        const RANKS = [
+            { xp: 0, title: "NOVICE" }, { xp: 5000, title: "SESSION PLAYER" },
+            { xp: 20000, title: "JAZZ CAT" }, { xp: 50000, title: "VIRTUOSO" }
+        ];
+
+        const SONGS = {
+            1: { name: "Autumn Leaves Style", key: "Gm", bpm: 100, chords: ["Cm7", "F7", "Bbmaj7", "Ebmaj7", "Am7b5", "D7", "Gm", "Gm"] },
+            2: { name: "Fly Me To The Moon", key: "Am", bpm: 110, chords: ["Am7", "Dm7", "G7", "Cmaj7", "Fmaj7", "Bm7b5", "E7", "Am7"] },
+            3: { name: "Blue Bossa Style", key: "Cm", bpm: 130, chords: ["Cm7", "Cm7", "Fm7", "Fm7", "Dm7b5", "G7", "Cm7", "Cm7"] },
+            4: { name: "All The Things", key: "Ab", bpm: 120, chords: ["Fm7", "Bbm7", "Eb7", "Abmaj7", "Dbmaj7", "G7", "Cmaj7", "Cmaj7"] },
+            5: { name: "Summertime Style", key: "Dm", bpm: 90, chords: ["Dm", "Em7b5", "Dm", "Em7b5", "Dm", "Em7b5", "Dm", "A7"] },
+            6: { name: "Take The A Train", key: "C", bpm: 150, chords: ["Cmaj7", "Cmaj7", "D7b5", "D7b5", "Dm7", "G7", "Cmaj7", "G7"] },
+            7: { name: "Satin Doll Style", key: "C", bpm: 110, chords: ["Dm7", "G7", "Dm7", "G7", "Em7", "A7", "Em7", "A7"] },
+            8: { name: "Girl From Ipanema", key: "F", bpm: 125, chords: ["Fmaj7", "Fmaj7", "G7", "G7", "Gm7", "Gb7", "Fmaj7", "Gb7"] },
+            9: { name: "So What (Modal)", key: "Dm", bpm: 140, chords: ["Dm7", "Dm7", "Dm7", "Dm7", "Ebm7", "Ebm7", "Dm7", "Dm7"] },
+            10: { name: "St. Thomas Style", key: "C", bpm: 160, chords: ["C", "C", "C", "C7", "F", "F#dim", "C/G", "G7"] },
+            11: { name: "Oleo (Rhythm Change)", key: "Bb", bpm: 180, chords: ["Bb", "Gm7", "Cm7", "F7", "Bb", "Gm7", "Cm7", "F7"] },
+            12: { name: "Giant Steps Style", key: "B", bpm: 200, chords: ["Bmaj7", "D7", "Gmaj7", "Bb7", "Ebmaj7", "Am7", "D7", "Gmaj7"] }
+        };
+
+        const LEVELS = {
+            1: { name: "Lv1: Whole Note", pattern: [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0] },
+            2: { name: "Lv2: Half Note", pattern: [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0] }, 
+            3: { name: "Lv3: Quarter Note", pattern: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0] },
+            4: { name: "Lv4: Basic 8th", pattern: [1,-1,1,-1, 1,-1,1,-1, 1,-1,1,-1, 1,-1,1,-1] },
+            5: { name: "Lv5: Up Beat", pattern: [1,-1,0,-1, 1,-1,0,-1, 1,-1,0,-1, 1,-1,0,-1] },
+            6: { name: "Lv6: 16 Feel", pattern: [1,-1,0,0, 1,-1,0,0, 1,-1,0,0, 1,-1,0,0] },
+            7: { name: "Lv7: Funk", pattern: [1,-1,0,0, -1,0,1,0, 0,0,0,1, 0,1,0,-1] },
+            8: { name: "Lv8: Syncopation", pattern: [1,0,0,1, -1,1,0,0, 1,0,0,1, 0,0,1,0] },
+            9: { name: "Lv9: Tower Funk", pattern: [1,0,0,0, 1,0,1,0, 0,1,0,0, 1,0,0,1] },
+            10: { name: "Lv10: Chaos", pattern: [1,0,-1,1, 0,-1,1,0, -1,1,0,-1, 1,0,-1,1] }
+        };
+
+        const NOTE_FREQS = { "C":261.63, "C#":277.18, "Db":277.18, "D":293.66, "D#":311.13, "Eb":311.13, "E":329.63, "F":349.23, "F#":369.99, "Gb":369.99, "G":392.00, "G#":415.30, "Ab":415.30, "A":440.00, "A#":466.16, "Bb":466.16, "B":493.88 };
+        const CHORD_SHAPES = { "maj7":[0,4,7,11], "m7":[0,3,7,10], "7":[0,4,7,10], "m7b5":[0,3,6,10], "dim":[0,3,6,9], "":[0,4,7], "m":[0,3,7] };
+
+        // Helper
+        function getChordFreqs(chordName) {
+            let root = chordName.match(/^[A-G][b#]?/)[0];
+            let quality = chordName.slice(root.length);
+            let baseFreq = NOTE_FREQS[root];
+            if (!baseFreq) return [];
+            if (baseFreq > 500) baseFreq /= 2; if (baseFreq < 200) baseFreq *= 2; 
+            let intervals = CHORD_SHAPES[quality] || [0, 4, 7];
+            return intervals.map(i => baseFreq * Math.pow(2, i/12));
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+
+            const SCROLL_SPEED = 400;
+            const HIT_WINDOW = 0.15;
+            const AUDIO_LOOKAHEAD = 2.0;
+
+            let currentSongId = 1;
+            let currentLevelId = 1;
+            let bpm = 100;
+            let metroMode = 0; 
+            let drumEnabled = false; 
+            let isPlaying = false;
+            let audioCtx;
+            
+            let score=0, combo=0, noteCount=0;
+            let nextNoteTime=0, noteIndex=0;
+            let notes=[], particles=[];
+            let chartInstance = null;
+
+            let userData = {
+                totalXP: 0, dailyXP: 0, lastLogin: new Date().toDateString(),
+                levelStats: {}, xpHistory: {}
+            };
+
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const hud = document.getElementById('hud');
+
+            // --- INIT ---
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            window.addEventListener('resize', resize);
+            resize();
+            loadData();
+            initChart();
+            updateUI();
+
+            function loadData() {
+                const saved = localStorage.getItem('df_v4_save');
+                if (saved) {
+                    userData = { ...userData, ...JSON.parse(saved) };
+                    if (userData.lastLogin !== new Date().toDateString()) {
+                        userData.dailyXP = 0; userData.lastLogin = new Date().toDateString();
+                    }
+                    const k = new Date().toISOString().split('T')[0];
+                    if(!userData.xpHistory) userData.xpHistory = {};
+                    if(!userData.xpHistory[k]) userData.xpHistory[k] = userData.dailyXP;
+                }
+            }
+            function saveData() {
+                const k = new Date().toISOString().split('T')[0];
+                userData.xpHistory[k] = userData.dailyXP;
+                localStorage.setItem('df_v4_save', JSON.stringify(userData));
+            }
+
+            // --- XP SYSTEM ---
+            function getLevelFromXP(xp) {
+                let lv = Math.floor(Math.sqrt(xp / 100)) + 1;
+                if (lv > 99) lv = 99;
+                return lv;
+            }
+
+            function getNextLevelXP(currentLv) {
+                if (currentLv >= 99) return "MAX";
+                return Math.pow(currentLv, 2) * 100;
+            }
+
+            function addXP(amount) {
+                userData.totalXP += amount;
+                userData.dailyXP += amount;
+                saveData();
+                updateUI();
+                updateChart();
+            }
+
+            function initChart() {
+                const ctxC = document.getElementById('xpChart').getContext('2d');
+                const ls = [], ds = [];
+                for(let i=6;i>=0;i--) {
+                    const d = new Date(); d.setDate(d.getDate()-i);
+                    ls.push((d.getMonth()+1)+"/"+d.getDate());
+                    ds.push(userData.xpHistory[d.toISOString().split('T')[0]]||0);
+                }
+                chartInstance = new Chart(ctxC, {
+                    type: 'bar', data: { labels: ls, datasets: [{ label: 'XP', data: ds, backgroundColor: 'rgba(0,255,255,0.6)', borderColor:'#0ff', borderWidth:1 }] },
+                    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{display:false}, y:{display:false}} }
+                });
+            }
+            function updateChart() { 
+                if(!chartInstance) return;
+                const ls = [], ds = [];
+                for(let i=6;i>=0;i--) {
+                    const d = new Date(); d.setDate(d.getDate()-i);
+                    ls.push((d.getMonth()+1)+"/"+d.getDate());
+                    ds.push(userData.xpHistory[d.toISOString().split('T')[0]]||0);
+                }
+                chartInstance.data.labels = ls;
+                chartInstance.data.datasets[0].data = ds;
+                chartInstance.update();
+            }
+
+            // --- UI HELPERS ---
+            function setText(id, text) {
+                const el = document.getElementById(id);
+                if (el) el.innerText = text;
+            }
+            function setStyle(id, prop, val) {
+                const el = document.getElementById(id);
+                if (el) el.style[prop] = val;
+            }
+
+            function updateUI() {
+                const lv = getLevelFromXP(userData.totalXP);
+                const nextXP = getNextLevelXP(lv);
+                
+                setText('player-lvl', lv);
+                setText('total-xp', userData.totalXP);
+                setText('daily-text', userData.dailyXP);
+                
+                if (nextXP === "MAX") {
+                    setText('next-xp', "-");
+                    setStyle('xp-bar', 'width', "100%");
+                } else {
+                    const prevXP = Math.pow(lv-1, 2) * 100;
+                    const progress = (userData.totalXP - prevXP) / (nextXP - prevXP);
+                    setText('next-xp', (nextXP - userData.totalXP));
+                    setStyle('xp-bar', 'width', (progress * 100) + "%");
+                }
+
+                const s = SONGS[currentSongId];
+                setText('song-disp', currentSongId);
+                setText('song-name', s.name);
+                setText('song-info', `${s.key} / ${s.bpm} BPM`);
+
+                const l = LEVELS[currentLevelId];
+                setText('lvl-disp', currentLevelId);
+                setText('lvl-name', l.name);
+                setText('xp-multiplier', currentLevelId);
+                
+                const dBtn = document.getElementById('btn-drum-toggle');
+                if(dBtn) {
+                    dBtn.innerText = drumEnabled ? "DRUM: ON" : "DRUM: OFF";
+                    dBtn.style.background = drumEnabled ? "var(--primary)" : "transparent";
+                    dBtn.style.color = drumEnabled ? "#000" : "var(--primary)";
+                }
+
+                const stat = userData.levelStats[`${currentSongId}-${currentLevelId}`];
+                const badge = stat ? (stat.rank==='S'?"★★★":(stat.rank==='A'?"★★☆":"★☆☆")) : "☆☆☆";
+                setText('lvl-badge', badge);
+                setStyle('lvl-badge', 'color', stat ? "#fe0" : "#555");
+            }
+
+            // --- AUDIO ---
+            function initAudio() {
+                if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if(audioCtx.state === 'suspended') audioCtx.resume();
+            }
+
+            function playChord(chordName, time) {
+                if(!audioCtx) return;
+                const freqs = getChordFreqs(chordName);
+                freqs.forEach((f, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const filter = audioCtx.createBiquadFilter();
+                    osc.type = 'triangle'; 
+                    osc.detune.setValueAtTime((i%2===0)?5:-5, time);
+                    osc.frequency.setValueAtTime(f, time);
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1500, time);
+                    filter.frequency.exponentialRampToValueAtTime(800, time + 1.0); 
+                    gain.gain.setValueAtTime(0, time);
+                    gain.gain.linearRampToValueAtTime(0.2, time + 0.05); 
+                    gain.gain.exponentialRampToValueAtTime(0.01, time + 1.5); 
+                    osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(time); osc.stop(time + 2.0);
+                });
+                setTimeout(() => {
+                    const el = document.getElementById('chord-display');
+                    if(el) {
+                        el.innerText = chordName;
+                        el.classList.add('chord-active');
+                        setTimeout(() => el.classList.remove('chord-active'), 200);
+                    }
+                }, (time - audioCtx.currentTime) * 1000);
+            }
+
+            function playDrum(type, time) {
+                if(!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                if (type === 'kick') {
+                    osc.frequency.setValueAtTime(120, time);
+                    osc.frequency.exponentialRampToValueAtTime(0.01, time + 0.4);
+                    gain.gain.setValueAtTime(1.0, time);
+                    gain.gain.exponentialRampToValueAtTime(0.01, time + 0.4);
+                } else if (type === 'snare') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(180, time);
+                    gain.gain.setValueAtTime(0.4, time);
+                    gain.gain.exponentialRampToValueAtTime(0.01, time + 0.1);
+                } else if (type === 'hihat') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(1000, time);
+                    gain.gain.setValueAtTime(0.05, time);
+                    gain.gain.exponentialRampToValueAtTime(0.01, time + 0.03);
+                }
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(time); osc.stop(time + 0.5);
+            }
+
+            function playClick(time, isStrong) {
+                if (!audioCtx) return;
+                const pt = Math.max(time, audioCtx.currentTime);
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(isStrong ? 1200 : 800, pt);
+                gain.gain.setValueAtTime(0.8, pt);
+                gain.gain.exponentialRampToValueAtTime(0.001, pt + 0.1);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(pt); osc.stop(pt+0.15);
+                setTimeout(() => {
+                    const el = document.getElementById('visual-metro-indicator');
+                    if(el) { el.style.opacity = 1; setTimeout(() => el.style.opacity = 0, 80); }
+                }, (pt - audioCtx.currentTime) * 1000);
+            }
+
+            function schedule() {
+                if (!isPlaying || !audioCtx) return;
+                const secPer16th = (60 / bpm) / 4;
+                while (nextNoteTime < audioCtx.currentTime + AUDIO_LOOKAHEAD) {
+                    const beatTotal = noteIndex; 
+                    const sixteenth = beatTotal % 16;
+                    if (beatTotal % 16 === 0) {
+                        const song = SONGS[currentSongId];
+                        const barIndex = Math.floor(beatTotal / 16) % song.chords.length;
+                        playChord(song.chords[barIndex], nextNoteTime);
+                    }
+                    if (drumEnabled) {
+                        if (sixteenth === 0 || sixteenth === 8) playDrum('kick', nextNoteTime);
+                        if (sixteenth === 4 || sixteenth === 12) playDrum('snare', nextNoteTime);
+                        playDrum('hihat', nextNoteTime);
+                    }
+                    if (metroMode === 1 && sixteenth % 4 === 0) playClick(nextNoteTime, true);
+                    if (metroMode === 2 && sixteenth % 4 === 2) playClick(nextNoteTime, false);
+                    
+                    if (notes.length === 0 || notes[notes.length-1].index !== noteIndex) {
+                        const levelData = LEVELS[currentLevelId].pattern;
+                        const type = levelData[sixteenth];
+                        if (type !== 0 && type !== undefined) {
+                            notes.push({
+                                index: noteIndex, time: nextNoteTime, targetTime: nextNoteTime,
+                                type: type, hit: false, processed: false,
+                                y: type === 1 ? window.innerHeight * 0.25 : window.innerHeight * 0.75
+                            });
+                            noteCount++;
+                        }
+                    }
+                    nextNoteTime += secPer16th;
+                    noteIndex++;
+                }
+                setTimeout(schedule, 30);
+            }
+
+            function draw() {
+                if (!isPlaying) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const judgeX = window.innerWidth * 0.2; 
+                ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+                ctx.fillRect(judgeX, 0, 2, canvas.height);
+                ctx.shadowBlur = 10; ctx.shadowColor = "white"; ctx.fillRect(judgeX, 0, 2, canvas.height); ctx.shadowBlur = 0;
+
+                const now = audioCtx.currentTime;
+                notes.forEach((note) => {
+                    const timeDiff = note.time - now;
+                    const x = judgeX + (timeDiff * SCROLL_SPEED);
+                    if ((note.targetTime - now) * SCROLL_SPEED < -80 && !note.processed) {
+                        note.processed = true; combo = 0; 
+                        setText('hud-combo', "0 COMBO");
+                    }
+                    if (x > window.innerWidth) return;
+                    if (!note.hit) {
+                        const color = note.type === 1 ? '#f05' : '#0ff';
+                        ctx.beginPath(); ctx.fillStyle = color; ctx.shadowBlur = 10; ctx.shadowColor = color;
+                        ctx.arc(x, note.y, note.type===1?25:18, 0, Math.PI*2); ctx.fill();
+                    }
+                });
+                updateParticles();
+                requestAnimationFrame(draw);
+            }
+
+            function updateParticles() {
+                for(let i=0; i<particles.length; i++){
+                    let p = particles[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.05;
+                    if(p.life<=0) { particles.splice(i,1); i--; continue; }
+                    ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, Math.random()*3+2, 0, Math.PI*2); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function handleInput(type) {
+                if(!isPlaying || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+                osc.frequency.setValueAtTime(type===1?880:440, now);
+                g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.01, now+0.1);
+                osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now+0.1);
+
+                const lane = document.getElementById(type === 1 ? 'top-lane' : 'bottom-lane');
+                if(lane) { lane.style.background = type === 1 ? 'rgba(255,0,80,0.2)' : 'rgba(0,255,255,0.2)'; setTimeout(() => lane.style.background = '', 100); }
+
+                let target = null, minDiff = 999, rawDiff = 0;
+                for(let n of notes) {
+                    if(n.processed || n.type !== type) continue;
+                    const diff = now - n.targetTime; 
+                    const absDiff = Math.abs(diff);
+                    if(absDiff < HIT_WINDOW && absDiff < minDiff) { 
+                        minDiff = absDiff; target = n; rawDiff = diff;
+                    }
+                }
+
+                if(target) {
+                    target.hit = true; target.processed = true;
+                    const isPerf = minDiff < 0.05;
+                    score += isPerf ? 300 : 100; combo++;
+                    setText('hud-score', score);
+                    setText('hud-combo', combo + " COMBO");
+                    
+                    const ms = Math.round(rawDiff * 1000); 
+                    const msText = (ms > 0 ? "+" : "") + ms + "ms";
+                    showFeedback(isPerf?"PERFECT":"GOOD", isPerf?"#fff":"#aaa", msText);
+
+                    for(let i=0; i<10; i++) particles.push({x:window.innerWidth*0.2, y:target.y, vx:(Math.random()-0.5)*10, vy:(Math.random()-0.5)*10, life:1, color:type===1?'#f05':'#0ff'});
+                }
+            }
+
+            function showFeedback(t, c, s) {
+                const m = document.getElementById('feedback-main');
+                const sub = document.getElementById('feedback-sub');
+                if(m) { m.innerText = t; m.style.color = c; m.style.opacity = 1; m.style.transform = "scale(1.5)"; }
+                if(sub) { sub.innerText = s; sub.style.opacity = 1; }
+                setTimeout(() => { 
+                    if(m) { m.style.opacity = 0; m.style.transform = "scale(1)"; }
+                    if(sub) sub.style.opacity = 0;
+                }, 300);
+            }
+
+            // --- CONTROLS ---
+            document.getElementById('song-slider').addEventListener('input', (e) => {
+                currentSongId = parseInt(e.target.value);
+                bpm = SONGS[currentSongId].bpm;
+                document.getElementById('bpm-slider').value = bpm;
+                updateUI();
+            });
+            document.getElementById('level-slider').addEventListener('input', (e) => {
+                currentLevelId = parseInt(e.target.value);
+                updateUI();
+            });
+            document.getElementById('bpm-slider').addEventListener('input', (e) => { bpm = parseInt(e.target.value); setText('bpm-disp', bpm); });
+            document.getElementById('btn-drum-toggle').addEventListener('click', () => { drumEnabled = !drumEnabled; updateUI(); });
+            document.getElementById('btn-test-sound').addEventListener('click', () => { initAudio(); playChord("Cmaj7", audioCtx.currentTime); playClick(audioCtx.currentTime, true); });
+            [0,1,2].forEach(m => document.getElementById(`btn-metro-${m}`).addEventListener('click', () => { metroMode=m; [0,1,2].forEach(i=>document.getElementById(`btn-metro-${i}`).classList.remove('active')); document.getElementById(`btn-metro-${m}`).classList.add('active'); }));
+            
+            document.getElementById('start-btn').addEventListener('click', () => {
+                initAudio();
+                const b = audioCtx.createBuffer(1, 1, 22050); const s = audioCtx.createBufferSource();
+                s.buffer = b; s.connect(audioCtx.destination); s.start(0);
+
+                document.getElementById('start-screen').style.display = 'none';
+                document.getElementById('app-footer').style.display = 'none'; // Hide footer
+                document.getElementById('btn-help').style.display = 'none'; // Hide Help
+                document.getElementById('hud').style.display = 'block';
+                document.getElementById('menu-btn').style.display = 'block';
+                score=0; combo=0; notes=[]; noteIndex=0; isPlaying = true;
+                setTimeout(() => { nextNoteTime = audioCtx.currentTime + 1.0; schedule(); draw(); }, 100);
+            });
+
+            // ★修正: リセットボタンのイベントリスナー
+            const resetBtn = document.getElementById('reset-btn');
+            if(resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    if(confirm("本当にデータをリセットしますか？\n(レベルも1に戻ります)")) {
+                        localStorage.removeItem('df_v4_save');
+                        location.reload();
+                    }
+                });
+            }
+
+            document.getElementById('menu-btn').addEventListener('click', () => {
+                isPlaying = false;
+                document.getElementById('hud').style.display = 'none';
+                document.getElementById('menu-btn').style.display = 'none';
+                
+                const k = `${currentSongId}-${currentLevelId}`;
+                const baseXp = Math.floor(score / 10);
+                const earnedXp = baseXp * currentLevelId;
+
+                if(!userData.levelStats[k] || score > userData.levelStats[k].highScore) {
+                    let r = "C";
+                    if(score > noteCount*300*0.9) r="S"; else if(score > noteCount*300*0.7) r="A"; else if(score > noteCount*300*0.5) r="B";
+                    userData.levelStats[k] = { highScore: score, rank: r };
+                }
+                addXP(earnedXp);
+
+                document.getElementById('result-screen').style.display = 'flex';
+                setText('result-score', score);
+                setText('result-rank', userData.levelStats[k].rank);
+                setText('res-base-xp', baseXp);
+                setText('res-bonus', currentLevelId);
+                setText('res-total-xp', earnedXp);
+            });
+
+            document.getElementById('back-to-menu').addEventListener('click', () => {
+                document.getElementById('result-screen').style.display = 'none';
+                document.getElementById('start-screen').style.display = 'flex';
+                document.getElementById('app-footer').style.display = 'block'; // Show footer
+                document.getElementById('btn-help').style.display = 'flex'; // Show Help
+                updateUI();
+            });
+
+            // --- HELP MODAL CONTROLS ---
+            const helpModal = document.getElementById('help-modal');
+            const helpTextJp = document.getElementById('help-text-jp');
+            const helpTextEn = document.getElementById('help-text-en');
+            const langJp = document.getElementById('lang-jp');
+            const langEn = document.getElementById('lang-en');
+
+            document.getElementById('btn-help').addEventListener('click', () => {
+                helpModal.style.display = 'flex';
+            });
+            document.getElementById('close-help').addEventListener('click', () => {
+                helpModal.style.display = 'none';
+            });
+
+            langJp.addEventListener('click', () => {
+                helpTextJp.classList.remove('hidden');
+                helpTextEn.classList.add('hidden');
+                langJp.classList.add('active');
+                langEn.classList.remove('active');
+            });
+            langEn.addEventListener('click', () => {
+                helpTextEn.classList.remove('hidden');
+                helpTextJp.classList.add('hidden');
+                langEn.classList.add('active');
+                langJp.classList.remove('active');
+            });
+
+            // INPUTS
+            document.addEventListener('keydown', e => { 
+                if(e.key==='x'||e.key==='ArrowUp') handleInput(1); 
+                if(e.key==='z'||e.key==='ArrowDown') handleInput(-1); 
+            });
+            document.addEventListener('touchstart', e => { 
+                if(e.target.tagName === 'CANVAS') {
+                    e.preventDefault(); 
+                    handleInput(e.touches[0].clientY < window.innerHeight/2 ? 1 : -1); 
+                }
+            }, {passive:false});
+            document.addEventListener('mousedown', e => { 
+                if(e.target.tagName==='CANVAS') 
+                    handleInput(e.clientY < window.innerHeight/2 ? 1 : -1); 
+            });
+        });
+    </script>
+</body>
+</html>
