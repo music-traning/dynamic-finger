@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Dynamic Finger v5.5 (Final)</title>
+    <title>Dynamic Finger v5.9 (Jazz Drum Edition)</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Noto+Sans+JP:wght@400;700&display=swap');
@@ -172,7 +172,7 @@
     </div>
 
     <div id="hud">
-        <div id="hud-debug">HARD MODE</div>
+        <div id="hud-debug">HIGH SPEED BONUS</div>
         <div id="hud-score">0</div>
         <div id="hud-combo">0 COMBO</div>
     </div>
@@ -186,8 +186,8 @@
 
     <div id="start-screen" class="panel-container">
         <div class="panel-box">
-            <h1>DYNAMIC FINGER <span style="font-size:0.5em; color:var(--accent);">v5.5</span></h1>
-            <div class="subtitle">XP BALANCED EDITION</div>
+            <h1>DYNAMIC FINGER <span style="font-size:0.5em; color:var(--accent);">v5.9</span></h1>
+            <div class="subtitle">HIGH SPEED EDITION</div>
 
             <div id="chart-wrapper"><canvas id="xpChart"></canvas></div>
 
@@ -206,7 +206,7 @@
             <div class="control-group">
                 <div class="label">SOUND & METRONOME</div>
                 <div class="btn-row">
-                    <button class="btn" id="btn-drum-toggle">DRUM: OFF</button>
+                    <button class="btn" id="btn-drum-toggle">DRUM: JAZZ</button>
                     <button class="btn" id="btn-test-sound">🔊 TEST</button>
                 </div>
                 <div class="btn-row">
@@ -236,7 +236,7 @@
             </div>
 
             <div class="control-group">
-                <div class="label">BPM: <span id="bpm-disp">100</span></div>
+                <div class="label">BPM: <span id="bpm-disp">100</span> <span style="color:#f05; font-size:0.7rem; margin-left:5px;">(SCORE x<span id="bpm-bonus">1.0</span>)</span></div>
                 <input type="range" id="bpm-slider" min="60" max="220" value="100">
             </div>
 
@@ -271,64 +271,81 @@
                 <button class="lang-btn" id="lang-en">EN</button>
             </div>
             
-            <h1 style="font-size:1.2rem;">MANUAL v5.5</h1>
+            <h1 style="font-size:1.2rem;">MANUAL v5.9</h1>
             
             <div class="help-content" id="help-text-jp">
                 <div class="help-section">
-                    <h3>🎛️ メインメニュー設定</h3>
-                    <p><strong>TRACK (曲選択):</strong> ジャズスタンダード進行を選択します。キーやコード進行が表示されます。</p>
-                    <p><strong>CHART LV (譜面レベル):</strong> リズムの難易度です。レベルを上げるとリズムが複雑になりますが、<span style="color:#f05;">獲得XPの倍率</span>がアップします！</p>
-                    <p><strong>METRONOME (クリック):</strong><br>
-                    <span style="color:#0ff;">DOWN</span>: 表拍で鳴ります (1, 2, 3, 4)<br>
-                    <span style="color:#f05;">UP</span>: 裏拍で鳴ります (1 & 2 & ...)。ジャズのリズム強化に推奨！</p>
-                    <p><strong>BPM:</strong> 曲の速さを調整します。</p>
+                    <h3>🚀 新機能: BPMボーナス</h3>
+                    <p><strong>SPEED KILLS:</strong><br>
+                    テンポ(BPM)が速いほどスコアが倍増します。<br>
+                    <span style="color:#0ff;">BPM 100 = 1.0倍</span> / <span style="color:#f05;">BPM 200 = 2.0倍</span></p>
                 </div>
-
                 <div class="help-section">
-                    <h3>🎯 スコアとランク</h3>
-                    <p><strong>タイミング判定:</strong><br>
-                    <span style="color:#0ff; font-weight:bold;">PERFECT (30ms)</span> > <span style="color:#0f0;">GREAT (80ms)</span> > <span style="color:#fff;">GOOD (150ms)</span></p>
-                    <p><strong>ランクシステム (S/A/B/C):</strong><br>
-                    曲ごとの「理論上の最高得点」に対して、どれだけスコアを稼げたかで決まります。<br>
-                    <span style="color:#fe0;">Sランク</span>を取るには、95%以上の精度が必要です！</p>
-                    <p><strong>コンボボーナス:</strong><br>
-                    コンボが続くほど得点が倍増します。<span style="color:#f05;">MISS</span>するとコンボが0になり、大きなペナルティを受けます。</p>
+                    <h3>📖 トップ画面の解説</h3>
+                    <p><strong>1. PLAYER LEVEL (プレイヤー情報):</strong><br>
+                    現在のレベルと次のレベルまでの必要XP(経験値)を表示。<br>
+                    上のグラフは過去1週間の獲得XP履歴です。</p>
+                    <p><strong>2. SOUND & METRONOME (音設定):</strong><br>
+                    <span style="border:1px solid #555; padding:0 4px;">DRUM</span>: ドラム音のON/OFF切り替え。<br>
+                    <span style="border:1px solid #555; padding:0 4px;">TEST</span>: 音量テスト。<br>
+                    <span style="border:1px solid #555; padding:0 4px;">CLICK</span>: メトロノーム設定。<br>
+                    ・DOWN: 表拍 (1, 2, 3, 4)<br>
+                    ・UP: 裏拍 (ジャズ練習推奨！)</p>
+                    <p><strong>3. TRACK (曲選択):</strong><br>
+                    スライダーでジャズスタンダード進行を選択します。</p>
+                    <p><strong>4. CHART LV (難易度):</strong><br>
+                    リズムパターンの難しさ。レベルが高いほど<span style="color:#f05;">獲得XP倍率</span>が上がります。</p>
+                    <p><strong>5. BPM (テンポ):</strong><br>
+                    曲の速さ。速くするほど<span style="color:#f05;">スコア倍率</span>が上がります。</p>
+                    <p><strong>6. RESET SAVE DATA:</strong><br>
+                    全ての記録を消去して初期状態に戻します。</p>
                 </div>
-                
                 <div class="help-section">
-                    <h3>🎮 操作方法</h3>
-                    <p><span style="color:#f05;">● 上レーン (赤)</span>: PC [↑] or [X] / タップ [画面上半分]<br>
-                    <span style="color:#0ff;">● 下レーン (青)</span>: PC [↓] or [Z] / タップ [画面下半分]</p>
+                    <h3>🎮 ゲームルール</h3>
+                    <p><strong>スイングエンジン:</strong><br>
+                    リズムは全て3連符フィールで跳ねています。<br>
+                    1拍目と3拍目にキックが入るジャズトリオ構成です。</p>
+                    <p><strong>操作方法:</strong><br>
+                    <span style="color:#f05;">● 赤 (上)</span>: [↑]キー または 画面上部タップ<br>
+                    <span style="color:#0ff;">● 青 (下)</span>: [↓]キー または 画面下部タップ</p>
                 </div>
             </div>
 
             <div class="help-content hidden" id="help-text-en">
                 <div class="help-section">
-                    <h3>🎛️ Settings & Menu</h3>
-                    <p><strong>TRACK:</strong> Select a Jazz standard chord progression.</p>
-                    <p><strong>CHART LV:</strong> Rhythm pattern difficulty. Higher levels allow you to earn <span style="color:#f05;">XP Multipliers!</span></p>
-                    <p><strong>METRONOME:</strong><br>
-                    <span style="color:#0ff;">DOWN</span>: Clicks on the beat (1, 2, 3, 4)<br>
-                    <span style="color:#f05;">UP</span>: Clicks on the off-beat. Highly recommended for Jazz training!</p>
-                    <p><strong>BPM:</strong> Adjust the tempo.</p>
+                    <h3>🚀 New: BPM Bonus</h3>
+                    <p><strong>SPEED KILLS:</strong><br>
+                    Higher tempo (BPM) = Higher score multiplier.<br>
+                    <span style="color:#0ff;">BPM 100 = 1.0x</span> / <span style="color:#f05;">BPM 200 = 2.0x</span></p>
                 </div>
-
                 <div class="help-section">
-                    <h3>🎯 Scoring & Rank</h3>
-                    <p><strong>Timing Accuracy:</strong><br>
-                    <span style="color:#0ff;">PERFECT (<30ms)</span> > <span style="color:#0f0;">GREAT (<80ms)</span> > <span style="color:#fff;">GOOD (<150ms)</span>.</p>
-                    <p><strong>Rank System (S/A/B/C):</strong><br>
-                    Rank is determined by your percentage of the theoretical maximum score.<br>
-                    You need 95% accuracy to achieve <span style="color:#fe0;">Rank S</span>!</p>
-                    <p><strong>Combo Bonus:</strong><br>
-                    Higher combo = Huge score multiplier.<br>
-                    <span style="color:#f05;">MISS</span> results in a penalty and resets your combo.</p>
+                    <h3>📖 Top Screen Guide</h3>
+                    <p><strong>1. PLAYER LEVEL:</strong><br>
+                    Shows current level and XP required for next level.<br>
+                    The chart shows your XP history for the last 7 days.</p>
+                    <p><strong>2. SOUND & METRONOME:</strong><br>
+                    <span style="border:1px solid #555; padding:0 4px;">DRUM</span>: Toggle Drum sounds.<br>
+                    <span style="border:1px solid #555; padding:0 4px;">TEST</span>: Test audio output.<br>
+                    <span style="border:1px solid #555; padding:0 4px;">CLICK</span>: Metronome settings.<br>
+                    ・DOWN: On the beat (1, 2, 3, 4)<br>
+                    ・UP: Off-beat (Recommended for Jazz!)</p>
+                    <p><strong>3. TRACK:</strong><br>
+                    Select a Jazz standard chord progression.</p>
+                    <p><strong>4. CHART LV:</strong><br>
+                    Rhythm difficulty. Higher levels give more <span style="color:#f05;">XP Multipliers</span>.</p>
+                    <p><strong>5. BPM:</strong><br>
+                    Tempo. Faster speed gives a higher <span style="color:#f05;">Score Multiplier</span>.</p>
+                    <p><strong>6. RESET SAVE DATA:</strong><br>
+                    Erases all progress and resets to level 1.</p>
                 </div>
-
                 <div class="help-section">
-                    <h3>🎮 Controls</h3>
-                    <p><span style="color:#f05;">● Top Lane (Red)</span>: Key [↑] or [X] / Tap Top Screen<br>
-                    <span style="color:#0ff;">● Bottom Lane (Blue)</span>: Key [↓] or [Z] / Tap Bottom Screen</p>
+                    <h3>🎮 Game Rules</h3>
+                    <p><strong>Swing Engine:</strong><br>
+                    Rhythm is swung (Triplet feel).<br>
+                    Drums feature a Jazz Trio style (Kick on 1 & 3).</p>
+                    <p><strong>Controls:</strong><br>
+                    <span style="color:#f05;">● Red (Top)</span>: Key [↑] or Tap Top Screen<br>
+                    <span style="color:#0ff;">● Blue (Bottom)</span>: Key [↓] or Tap Bottom Screen</p>
                 </div>
             </div>
 
@@ -390,25 +407,24 @@
             const SCROLL_SPEED = 400;
             const AUDIO_LOOKAHEAD = 2.0;
 
-            // --- 判定ウィンドウ (秒) ---
-            const HIT_WINDOW_GOOD = 0.150;  // 150ms
-            const HIT_WINDOW_GREAT = 0.080; // 80ms
-            const HIT_WINDOW_PERFECT = 0.035; // 35ms (激ムズ)
+            const HIT_WINDOW_GOOD = 0.150;
+            const HIT_WINDOW_GREAT = 0.080;
+            const HIT_WINDOW_PERFECT = 0.035;
 
-            // --- スコア設定 ---
             const SCORE_PERFECT = 2000;
             const SCORE_GREAT = 1000;
             const SCORE_GOOD = 300;
             const SCORE_MISS_PENALTY = 1000;
-            const COMBO_MULTIPLIER_BASE = 100; // コンボごとに加算されるボーナス
+            const COMBO_MULTIPLIER_BASE = 100;
 
             let currentSongId = 1;
             let currentLevelId = 1;
             let bpm = 100;
             let metroMode = 0; 
-            let drumEnabled = false; 
+            let drumEnabled = true; 
             let isPlaying = false;
             let audioCtx;
+            let noiseBuffer = null; 
             
             let score=0, combo=0, maxCombo=0, noteCount=0;
             let nextNoteTime=0, noteIndex=0;
@@ -450,15 +466,8 @@
                 localStorage.setItem('df_v4_save', JSON.stringify(userData));
             }
 
-            // --- XP SYSTEM (REBALANCED) ---
-            // 2週間(14日)でLv99を目指すバランス
-            // 計算式: XP = 120 * (Lv^2)
-            // Lv99に必要なトータルXP: 120 * 99^2 = 1,176,120 XP
-            // 1日30分(約15曲)プレイ => 2週間で約210回プレイ
-            // 1プレイ平均5500XPとすると、1,155,000XP。ちょうど良い。
             function getLevelFromXP(xp) {
                 if (xp <= 0) return 1;
-                // 平方根を使って逆算
                 let lv = Math.floor(Math.sqrt(xp / 120));
                 if (lv < 1) lv = 1;
                 if (lv > 99) lv = 99;
@@ -467,7 +476,6 @@
 
             function getNextLevelXP(currentLv) {
                 if (currentLv >= 99) return "MAX";
-                // 次のレベルに必要なトータルXP = 120 * (Lv+1)^2
                 return Math.floor(120 * Math.pow(currentLv + 1, 2));
             }
 
@@ -526,15 +534,11 @@
                     setText('next-xp', "-");
                     setStyle('xp-bar', 'width', "100%");
                 } else {
-                    // 現在のレベル帯での進捗率を表示
                     const prevTotalXP = Math.floor(120 * Math.pow(lv, 2));
                     const range = nextTotalXP - prevTotalXP;
                     const currentInLevel = userData.totalXP - prevTotalXP;
-                    
-                    // レベル1の時のために調整
                     const safeRange = range <= 0 ? (nextTotalXP) : range;
                     const safeCurrent = range <= 0 ? userData.totalXP : currentInLevel;
-
                     const progress = Math.max(0, Math.min(1, safeCurrent / safeRange));
                     
                     setText('next-xp', (nextTotalXP - userData.totalXP).toLocaleString());
@@ -551,9 +555,13 @@
                 setText('lvl-name', l.name);
                 setText('xp-multiplier', currentLevelId);
                 
+                // BPM BONUS DISPLAY
+                const bonus = (bpm / 100).toFixed(1);
+                setText('bpm-bonus', bonus);
+
                 const dBtn = document.getElementById('btn-drum-toggle');
                 if(dBtn) {
-                    dBtn.innerText = drumEnabled ? "DRUM: ON" : "DRUM: OFF";
+                    dBtn.innerText = drumEnabled ? "DRUM: JAZZ" : "DRUM: OFF";
                     dBtn.style.background = drumEnabled ? "var(--primary)" : "transparent";
                     dBtn.style.color = drumEnabled ? "#000" : "var(--primary)";
                 }
@@ -564,10 +572,19 @@
                 setStyle('lvl-badge', 'color', stat ? "#fe0" : "#555");
             }
 
-            // --- AUDIO ---
+            // --- AUDIO & SWING ENGINE ---
             function initAudio() {
                 if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 if(audioCtx.state === 'suspended') audioCtx.resume();
+                if (!noiseBuffer) {
+                    const bufferSize = audioCtx.sampleRate * 2.0; 
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    noiseBuffer = buffer;
+                }
             }
 
             function playChord(chordName, time) {
@@ -599,28 +616,94 @@
                 }, (time - audioCtx.currentTime) * 1000);
             }
 
-            function playDrum(type, time) {
+            // --- LEGENDARY JAZZ DRUM SYNTH ---
+            function playDrum(type, time, velocity = 1.0) {
                 if(!audioCtx) return;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
+                
+                // Safety limit for volume
+                velocity = Math.min(Math.max(velocity, 0.1), 1.5);
+
                 if (type === 'kick') {
-                    osc.frequency.setValueAtTime(120, time);
-                    osc.frequency.exponentialRampToValueAtTime(0.01, time + 0.4);
-                    gain.gain.setValueAtTime(1.0, time);
-                    gain.gain.exponentialRampToValueAtTime(0.01, time + 0.4);
-                } else if (type === 'snare') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(180, time);
-                    gain.gain.setValueAtTime(0.4, time);
-                    gain.gain.exponentialRampToValueAtTime(0.01, time + 0.1);
-                } else if (type === 'hihat') {
+                    // Jazz Kick: Soft, acoustic feel (Feathering)
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    // Pitch drop: Start lower (not techno click), drop slower
+                    osc.frequency.setValueAtTime(120, time); // Head resonance
+                    osc.frequency.exponentialRampToValueAtTime(50, time + 0.15); // Body resonance
+                    
+                    // Envelope: Softer attack
+                    gain.gain.setValueAtTime(0, time);
+                    gain.gain.linearRampToValueAtTime(1.0 * velocity, time + 0.005); // Soft attack
+                    gain.gain.exponentialRampToValueAtTime(0.01, time + 0.3); // Natural decay
+                    
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(time); osc.stop(time + 0.35);
+
+                } else if (type === 'ride') {
+                    // Complex Ride Cymbal: Metallic ring + Stick attack
+                    
+                    // 1. The "Ping" (Stick Attack) - Square wave for definition
+                    const osc = audioCtx.createOscillator();
+                    const oscGain = audioCtx.createGain();
                     osc.type = 'square';
-                    osc.frequency.setValueAtTime(1000, time);
-                    gain.gain.setValueAtTime(0.05, time);
-                    gain.gain.exponentialRampToValueAtTime(0.01, time + 0.03);
+                    osc.frequency.setValueAtTime(300, time); // Fundamental
+                    oscGain.gain.setValueAtTime(0.05 * velocity, time);
+                    oscGain.gain.exponentialRampToValueAtTime(0.001, time + 0.05); // Short click
+                    osc.connect(oscGain); oscGain.connect(audioCtx.destination);
+                    osc.start(time); osc.stop(time + 0.05);
+
+                    // 2. The "Wash" (Metallic Body) - Multiple oscillators for dissonance
+                    const ratios = [1, 1.45, 2.3, 3.8]; // Metallic ratios
+                    ratios.forEach((ratio, i) => {
+                        const metalOsc = audioCtx.createOscillator();
+                        const metalGain = audioCtx.createGain();
+                        metalOsc.type = (i % 2 === 0) ? 'triangle' : 'sine';
+                        metalOsc.frequency.setValueAtTime(350 * ratio, time);
+                        
+                        // Dynamics: Harder hit = Bright tone lasts longer
+                        const decay = 0.3 + (velocity * 0.5); 
+                        
+                        metalGain.gain.setValueAtTime(0, time);
+                        metalGain.gain.linearRampToValueAtTime(0.15 * (0.5/ratio) * velocity, time + 0.002);
+                        metalGain.gain.exponentialRampToValueAtTime(0.001, time + decay);
+                        
+                        metalOsc.connect(metalGain); metalGain.connect(audioCtx.destination);
+                        metalOsc.start(time); metalOsc.stop(time + decay);
+                    });
+
+                    // 3. The "Sizzle" (High Noise)
+                    const noise = audioCtx.createBufferSource();
+                    const noiseGain = audioCtx.createGain();
+                    const noiseFilter = audioCtx.createBiquadFilter();
+                    noise.buffer = noiseBuffer;
+                    
+                    noiseFilter.type = 'bandpass';
+                    noiseFilter.frequency.value = 6000; // Sizzle range
+                    noiseFilter.Q.value = 1.0;
+
+                    noiseGain.gain.setValueAtTime(0.4 * velocity, time);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.01, time + 0.4); 
+                    
+                    noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(audioCtx.destination);
+                    noise.start(time); noise.stop(time + 0.5);
+
+                } else if (type === 'pedal') {
+                    // Crisp Hi-Hat Pedal ("Chick")
+                    const noise = audioCtx.createBufferSource();
+                    const gain = audioCtx.createGain();
+                    const filter = audioCtx.createBiquadFilter();
+                    noise.buffer = noiseBuffer;
+                    filter.type = 'highpass';
+                    filter.frequency.value = 8000; // Very high cut
+                    
+                    // Sharp snap
+                    gain.gain.setValueAtTime(0.8 * velocity, time);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.06); 
+                    
+                    noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+                    noise.start(time); noise.stop(time + 0.1);
                 }
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.start(time); osc.stop(time + 0.5);
             }
 
             function playClick(time, isStrong) {
@@ -640,31 +723,77 @@
                 }, (pt - audioCtx.currentTime) * 1000);
             }
 
+            // --- SCHEDULING (SWING LOGIC) ---
+            function getSwingTime(baseTime, sixteenthIndex) {
+                const mod4 = sixteenthIndex % 4;
+                const secPer16th = (60 / bpm) / 4;
+                const swingRatio = 0.33; 
+                
+                let delay = 0;
+                if (mod4 === 2 || mod4 === 3) {
+                    delay = secPer16th * swingRatio;
+                }
+                return baseTime + delay;
+            }
+
+            // --- LEGENDARY SWING SCHEDULER ---
             function schedule() {
                 if (!isPlaying || !audioCtx) return;
                 const secPer16th = (60 / bpm) / 4;
+                
                 while (nextNoteTime < audioCtx.currentTime + AUDIO_LOOKAHEAD) {
                     const beatTotal = noteIndex; 
                     const sixteenth = beatTotal % 16;
-                    if (beatTotal % 16 === 0) {
+                    
+                    const actualTime = getSwingTime(nextNoteTime, sixteenth);
+
+                    // --- CHORD (Bar Head) ---
+                    if (sixteenth === 0) {
                         const song = SONGS[currentSongId];
                         const barIndex = Math.floor(beatTotal / 16) % song.chords.length;
-                        playChord(song.chords[barIndex], nextNoteTime);
+                        playChord(song.chords[barIndex], actualTime);
                     }
+
+                    // --- LEGENDARY JAZZ DRUMMING PATTERN ---
                     if (drumEnabled) {
-                        if (sixteenth === 0 || sixteenth === 8) playDrum('kick', nextNoteTime);
-                        if (sixteenth === 4 || sixteenth === 12) playDrum('snare', nextNoteTime);
-                        playDrum('hihat', nextNoteTime);
+                        // Ride Cymbal Pattern: "Spang-a-lang" Dynamics
+                        // Beat 1 (0): Medium
+                        // Beat 2 (4): Accent (Lock with Hat)
+                        // Beat 2-and (6): Ghost note (The "a" of "Ding-a")
+                        // Beat 3 (8): Medium
+                        // Beat 4 (12): Accent (Lock with Hat)
+                        // Beat 4-and (14): Ghost note
+                        
+                        if (sixteenth === 0)  playDrum('ride', actualTime, 0.7); // Beat 1
+                        if (sixteenth === 4)  playDrum('ride', actualTime, 1.0); // Beat 2 (Accent)
+                        if (sixteenth === 6)  playDrum('ride', actualTime, 0.4); // "a" (Ghost)
+                        if (sixteenth === 8)  playDrum('ride', actualTime, 0.7); // Beat 3
+                        if (sixteenth === 12) playDrum('ride', actualTime, 1.0); // Beat 4 (Accent)
+                        if (sixteenth === 14) playDrum('ride', actualTime, 0.4); // "a" (Ghost)
+
+                        // Pedal Hi-hat on 2 and 4 (Sharp & Tight)
+                        if (sixteenth === 4 || sixteenth === 12) {
+                            playDrum('pedal', actualTime, 0.9);
+                        }
+                        
+                        // Kick (Feathering Style - Two Feel)
+                        if (sixteenth === 0 || sixteenth === 8) {
+                            playDrum('kick', actualTime, 0.8);
+                        }
                     }
-                    if (metroMode === 1 && sixteenth % 4 === 0) playClick(nextNoteTime, true);
-                    if (metroMode === 2 && sixteenth % 4 === 2) playClick(nextNoteTime, false);
+
+                    if (metroMode === 1 && sixteenth % 4 === 0) playClick(actualTime, true);
+                    if (metroMode === 2 && sixteenth % 4 === 2) playClick(actualTime, false); 
                     
+                    // NOTE GENERATION
                     if (notes.length === 0 || notes[notes.length-1].index !== noteIndex) {
                         const levelData = LEVELS[currentLevelId].pattern;
                         const type = levelData[sixteenth];
                         if (type !== 0 && type !== undefined) {
                             notes.push({
-                                index: noteIndex, time: nextNoteTime, targetTime: nextNoteTime,
+                                index: noteIndex, 
+                                time: actualTime, 
+                                targetTime: actualTime, 
                                 type: type, hit: false, processed: false,
                                 y: type === 1 ? window.innerHeight * 0.25 : window.innerHeight * 0.75
                             });
@@ -688,9 +817,7 @@
 
                 const now = audioCtx.currentTime;
                 
-                // メモリリーク対策: 画面外に消えた古いノーツを配列から削除
                 if (notes.length > 0) {
-                    // processed かつ 時間がかなり経過しているものを削除
                     if (notes[0].processed && (now - notes[0].targetTime) > 2.0) {
                         notes.shift(); 
                     }
@@ -700,18 +827,15 @@
                     const timeDiff = note.time - now;
                     const x = judgeX + (timeDiff * SCROLL_SPEED);
                     
-                    // --- MISS処理 ---
                     if ((note.targetTime - now) * SCROLL_SPEED < -80 && !note.processed) {
                         note.processed = true;
                         
-                        // ペナルティ発動
                         combo = 0;
                         score = Math.max(0, score - SCORE_MISS_PENALTY);
                         
                         setText('hud-score', score.toLocaleString());
                         setText('hud-combo', "MISS...");
                         
-                        // 視覚的フィードバック
                         showFeedback("MISS", "#555", "-1000 PTS");
                     }
 
@@ -741,19 +865,16 @@
                 if(!isPlaying || !audioCtx) return;
                 const now = audioCtx.currentTime;
                 
-                // タップ音
                 const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
                 osc.frequency.setValueAtTime(type===1?880:440, now);
                 g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.01, now+0.1);
                 osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now+0.1);
 
-                // レーン光らせる
                 const lane = document.getElementById(type === 1 ? 'top-lane' : 'bottom-lane');
                 if(lane) { lane.style.background = type === 1 ? 'rgba(255,0,80,0.2)' : 'rgba(0,255,255,0.2)'; setTimeout(() => lane.style.background = '', 100); }
 
                 let target = null, minDiff = 999, rawDiff = 0;
                 
-                // 最も近い未処理ノートを探す
                 for(let n of notes) {
                     if(n.processed || n.type !== type) continue;
                     const diff = now - n.targetTime; 
@@ -785,7 +906,10 @@
                         baseScore = SCORE_GREAT;
                     }
 
-                    const earned = baseScore + comboBonus;
+                    // --- BPM SCORE BOOSTER ---
+                    // BPM 100 = 1.0x, BPM 200 = 2.0x
+                    const bpmMultiplier = bpm / 100;
+                    const earned = Math.floor((baseScore + comboBonus) * bpmMultiplier);
                     score += earned;
 
                     const comboEl = document.getElementById('hud-combo');
@@ -833,7 +957,11 @@
                 currentLevelId = parseInt(e.target.value);
                 updateUI();
             });
-            document.getElementById('bpm-slider').addEventListener('input', (e) => { bpm = parseInt(e.target.value); setText('bpm-disp', bpm); });
+            document.getElementById('bpm-slider').addEventListener('input', (e) => { 
+                bpm = parseInt(e.target.value); 
+                setText('bpm-disp', bpm); 
+                updateUI();
+            });
             document.getElementById('btn-drum-toggle').addEventListener('click', () => { drumEnabled = !drumEnabled; updateUI(); });
             document.getElementById('btn-test-sound').addEventListener('click', () => { initAudio(); playChord("Cmaj7", audioCtx.currentTime); playClick(audioCtx.currentTime, true); });
             [0,1,2].forEach(m => document.getElementById(`btn-metro-${m}`).addEventListener('click', () => { metroMode=m; [0,1,2].forEach(i=>document.getElementById(`btn-metro-${i}`).classList.remove('active')); document.getElementById(`btn-metro-${m}`).classList.add('active'); }));
@@ -874,16 +1002,15 @@
                 const baseXp = Math.floor(score / 500); 
                 const earnedXp = baseXp * currentLevelId;
 
-                // --- ランク計算ロジック修正 ---
                 let r = "C";
                 if (noteCount > 0) {
-                    // 理論最大スコア（全ノーツPERFECT & フルコンボ）
+                    // --- RANK LOGIC UPDATE (Account for BPM Bonus) ---
+                    const bpmMultiplier = bpm / 100;
                     const maxComboBonus = (noteCount * (noteCount + 1) / 2) * COMBO_MULTIPLIER_BASE;
                     const maxBaseScore = noteCount * SCORE_PERFECT;
-                    const theoreticalMaxScore = maxBaseScore + maxComboBonus;
+                    const theoreticalMaxScore = (maxBaseScore + maxComboBonus) * bpmMultiplier;
                     
                     const achievementRate = (score / theoreticalMaxScore) * 100;
-                    
                     if(achievementRate >= 95) r = "S";
                     else if(achievementRate >= 80) r = "A";
                     else if(achievementRate >= 60) r = "B";
