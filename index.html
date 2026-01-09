@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Dynamic Finger v5.2</title>
+    <title>Dynamic Finger v5.5 (Final)</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Noto+Sans+JP:wght@400;700&display=swap');
@@ -11,6 +11,7 @@
         :root {
             --primary: #0ff;
             --accent: #f05;
+            --gold: #ffd700;
             --bg: #050505;
             --panel-bg: rgba(10, 15, 20, 0.95);
             --text-main: #fff;
@@ -101,8 +102,8 @@
 
         #hud { position: absolute; top: 10px; right: 20px; text-align: right; pointer-events: none; z-index: 20; display: none; }
         #hud-debug { font-family: 'Share Tech Mono'; font-size: 0.7rem; color: #0ff; opacity: 0.8; margin-bottom: 5px; }
-        #hud-score { font-size: 2.5rem; font-weight: 900; line-height: 1; }
-        #hud-combo { font-size: 1.5rem; color: var(--primary); }
+        #hud-score { font-size: 3rem; font-weight: 900; line-height: 1; text-shadow: 0 0 10px var(--primary); }
+        #hud-combo { font-size: 1.5rem; color: var(--gold); text-shadow: 0 0 5px orange; transition: transform 0.1s; }
 
         #visual-metro-indicator {
             position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
@@ -111,11 +112,11 @@
         }
 
         #feedback-area { position: absolute; top: 40%; left: 20%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; z-index: 30; }
-        #feedback-main { font-size: 3rem; font-weight: 900; text-shadow: 0 0 10px #000; opacity: 0; }
-        #feedback-sub { font-size: 1.2rem; font-weight: bold; opacity: 0; margin-top: 5px; color: #fff; }
+        #feedback-main { font-size: 3.5rem; font-weight: 900; text-shadow: 0 0 15px rgba(0,0,0,0.8); opacity: 0; letter-spacing: -2px; }
+        #feedback-sub { font-size: 1.2rem; font-weight: bold; opacity: 0; margin-top: 5px; color: #fff; text-shadow: 0 0 5px #000; }
 
         #result-screen { display: none; }
-        .result-score { font-size: 3rem; color: var(--primary); margin: 20px 0; }
+        .result-score { font-size: 3.5rem; color: var(--primary); margin: 20px 0; font-family: 'Share Tech Mono'; }
         .rank-badge { font-size: 5rem; font-weight: 900; color: var(--accent); text-shadow: 0 0 30px var(--accent); }
 
         /* --- HELP BUTTON --- */
@@ -142,16 +143,14 @@
         .lang-btn { background: none; border: 1px solid #555; color: #888; padding: 2px 10px; cursor: pointer; font-size: 0.8rem; }
         .lang-btn.active { background: var(--primary); color: #000; border-color: var(--primary); }
 
-        /* --- FIXED FOOTER (VISIBILITY FIX) --- */
         #app-footer {
             position: absolute; bottom: 10px; width: 100%; text-align: center;
             font-size: 0.7rem; color: #666; font-family: 'Share Tech Mono'; 
-            z-index: 60; /* ★修正: 最前面に戻す */
-            pointer-events: none; /* ★重要: クリックを透過させる */
+            z-index: 60; pointer-events: none;
         }
         #app-footer a { 
             color: #888; text-decoration: none; transition: 0.2s; 
-            pointer-events: auto; /* ★重要: リンクだけクリック可能にする */
+            pointer-events: auto;
         }
         #app-footer a:hover { color: var(--primary); text-shadow: 0 0 5px var(--primary); }
 
@@ -173,12 +172,12 @@
     </div>
 
     <div id="hud">
-        <div id="hud-debug">INIT...</div>
+        <div id="hud-debug">HARD MODE</div>
         <div id="hud-score">0</div>
         <div id="hud-combo">0 COMBO</div>
     </div>
 
-    <button id="menu-btn" class="btn" style="position:absolute; top:20px; left:20px; z-index:60; display:none; background:rgba(0,0,0,0.5);">MENU</button>
+    <button id="menu-btn" class="btn" style="position:absolute; top:20px; left:20px; z-index:60; display:none; background:rgba(0,0,0,0.5);">FINISH</button>
     <button id="btn-help">?</button>
 
     <div id="app-footer">
@@ -187,8 +186,8 @@
 
     <div id="start-screen" class="panel-container">
         <div class="panel-box">
-            <h1>DYNAMIC FINGER <span style="font-size:0.5em; color:var(--accent);">v5.2</span></h1>
-            <div class="subtitle">POLISHED GEM EDITION</div>
+            <h1>DYNAMIC FINGER <span style="font-size:0.5em; color:var(--accent);">v5.5</span></h1>
+            <div class="subtitle">XP BALANCED EDITION</div>
 
             <div id="chart-wrapper"><canvas id="xpChart"></canvas></div>
 
@@ -255,6 +254,7 @@
             <div class="result-score" id="result-score">000000</div>
             
             <div style="margin:20px 0; font-size:0.9rem; border-top:1px solid #333; padding-top:10px;">
+                <div style="margin-bottom:5px;">MAX COMBO: <span id="res-combo" style="color:var(--gold); font-weight:bold;">0</span></div>
                 <div>BASE XP: <span id="res-base-xp">0</span></div>
                 <div style="color:#f05;">LEVEL BONUS: x<span id="res-bonus">1</span></div>
                 <div style="font-size:1.5rem; font-weight:900; color:var(--primary); margin-top:5px;">+<span id="res-total-xp">0</span> XP</div>
@@ -271,49 +271,64 @@
                 <button class="lang-btn" id="lang-en">EN</button>
             </div>
             
-            <h1 style="font-size:1.2rem;">MANUAL / 操作指南</h1>
+            <h1 style="font-size:1.2rem;">MANUAL v5.5</h1>
             
             <div class="help-content" id="help-text-jp">
                 <div class="help-section">
-                    <h3>🎯 目的 (Objective)</h3>
-                    <p>音楽に合わせて流れてくるノーツをタイミングよく叩き、XPを稼いで<strong>Lv99</strong>を目指すリズムトレーニングアプリです。</p>
+                    <h3>🎛️ メインメニュー設定</h3>
+                    <p><strong>TRACK (曲選択):</strong> ジャズスタンダード進行を選択します。キーやコード進行が表示されます。</p>
+                    <p><strong>CHART LV (譜面レベル):</strong> リズムの難易度です。レベルを上げるとリズムが複雑になりますが、<span style="color:#f05;">獲得XPの倍率</span>がアップします！</p>
+                    <p><strong>METRONOME (クリック):</strong><br>
+                    <span style="color:#0ff;">DOWN</span>: 表拍で鳴ります (1, 2, 3, 4)<br>
+                    <span style="color:#f05;">UP</span>: 裏拍で鳴ります (1 & 2 & ...)。ジャズのリズム強化に推奨！</p>
+                    <p><strong>BPM:</strong> 曲の速さを調整します。</p>
                 </div>
+
                 <div class="help-section">
-                    <h3>🎮 操作 (Controls)</h3>
-                    <p><span style="color:#f05;">● 上レーン (赤)</span><br>
-                    PC: <span class="help-key">↑</span> または <span class="help-key">X</span><br>
-                    SP: 画面の<strong>上半分</strong>をタップ</p>
-                    <p><span style="color:#0ff;">● 下レーン (青)</span><br>
-                    PC: <span class="help-key">↓</span> または <span class="help-key">Z</span><br>
-                    SP: 画面の<strong>下半分</strong>をタップ</p>
+                    <h3>🎯 スコアとランク</h3>
+                    <p><strong>タイミング判定:</strong><br>
+                    <span style="color:#0ff; font-weight:bold;">PERFECT (30ms)</span> > <span style="color:#0f0;">GREAT (80ms)</span> > <span style="color:#fff;">GOOD (150ms)</span></p>
+                    <p><strong>ランクシステム (S/A/B/C):</strong><br>
+                    曲ごとの「理論上の最高得点」に対して、どれだけスコアを稼げたかで決まります。<br>
+                    <span style="color:#fe0;">Sランク</span>を取るには、95%以上の精度が必要です！</p>
+                    <p><strong>コンボボーナス:</strong><br>
+                    コンボが続くほど得点が倍増します。<span style="color:#f05;">MISS</span>するとコンボが0になり、大きなペナルティを受けます。</p>
                 </div>
+                
                 <div class="help-section">
-                    <h3>⚙️ 設定 (Settings)</h3>
-                    <p><strong>TRACK:</strong> ジャズ・スタンダード進行のバッキング曲を選択します。</p>
-                    <p><strong>CHART LV:</strong> 譜面の難易度です。レベルが高いほど獲得XPが倍増します(Lv10で10倍)。</p>
-                    <p><strong>DRUM:</strong> リズム隊のON/OFF。コード感だけを練習したい場合はOFF推奨。</p>
+                    <h3>🎮 操作方法</h3>
+                    <p><span style="color:#f05;">● 上レーン (赤)</span>: PC [↑] or [X] / タップ [画面上半分]<br>
+                    <span style="color:#0ff;">● 下レーン (青)</span>: PC [↓] or [Z] / タップ [画面下半分]</p>
                 </div>
             </div>
 
             <div class="help-content hidden" id="help-text-en">
                 <div class="help-section">
-                    <h3>🎯 Objective</h3>
-                    <p>A rhythm training app where you tap notes to the beat, earn XP, and aim for <strong>Player Level 99</strong>.</p>
+                    <h3>🎛️ Settings & Menu</h3>
+                    <p><strong>TRACK:</strong> Select a Jazz standard chord progression.</p>
+                    <p><strong>CHART LV:</strong> Rhythm pattern difficulty. Higher levels allow you to earn <span style="color:#f05;">XP Multipliers!</span></p>
+                    <p><strong>METRONOME:</strong><br>
+                    <span style="color:#0ff;">DOWN</span>: Clicks on the beat (1, 2, 3, 4)<br>
+                    <span style="color:#f05;">UP</span>: Clicks on the off-beat. Highly recommended for Jazz training!</p>
+                    <p><strong>BPM:</strong> Adjust the tempo.</p>
                 </div>
+
+                <div class="help-section">
+                    <h3>🎯 Scoring & Rank</h3>
+                    <p><strong>Timing Accuracy:</strong><br>
+                    <span style="color:#0ff;">PERFECT (<30ms)</span> > <span style="color:#0f0;">GREAT (<80ms)</span> > <span style="color:#fff;">GOOD (<150ms)</span>.</p>
+                    <p><strong>Rank System (S/A/B/C):</strong><br>
+                    Rank is determined by your percentage of the theoretical maximum score.<br>
+                    You need 95% accuracy to achieve <span style="color:#fe0;">Rank S</span>!</p>
+                    <p><strong>Combo Bonus:</strong><br>
+                    Higher combo = Huge score multiplier.<br>
+                    <span style="color:#f05;">MISS</span> results in a penalty and resets your combo.</p>
+                </div>
+
                 <div class="help-section">
                     <h3>🎮 Controls</h3>
-                    <p><span style="color:#f05;">● Top Lane (Red)</span><br>
-                    PC: <span class="help-key">Up Arrow</span> or <span class="help-key">X</span><br>
-                    Mobile: Tap <strong>Upper Half</strong> of screen</p>
-                    <p><span style="color:#0ff;">● Bottom Lane (Blue)</span><br>
-                    PC: <span class="help-key">Down Arrow</span> or <span class="help-key">Z</span><br>
-                    Mobile: Tap <strong>Lower Half</strong> of screen</p>
-                </div>
-                <div class="help-section">
-                    <h3>⚙️ Settings</h3>
-                    <p><strong>TRACK:</strong> Select a backing track based on Jazz Standards.</p>
-                    <p><strong>CHART LV:</strong> Difficulty of the note pattern. Higher levels give huge XP multipliers (up to 10x).</p>
-                    <p><strong>DRUM:</strong> Toggle drum sounds. Turn OFF to practice hearing changes with chords alone.</p>
+                    <p><span style="color:#f05;">● Top Lane (Red)</span>: Key [↑] or [X] / Tap Top Screen<br>
+                    <span style="color:#0ff;">● Bottom Lane (Blue)</span>: Key [↓] or [Z] / Tap Bottom Screen</p>
                 </div>
             </div>
 
@@ -322,7 +337,7 @@
     </div>
 
     <script>
-        // --- DATA DEFINITIONS (DEFINED FIRST) ---
+        // --- DATA DEFINITIONS ---
         const RANKS = [
             { xp: 0, title: "NOVICE" }, { xp: 5000, title: "SESSION PLAYER" },
             { xp: 20000, title: "JAZZ CAT" }, { xp: 50000, title: "VIRTUOSO" }
@@ -373,8 +388,19 @@
         window.addEventListener('DOMContentLoaded', () => {
 
             const SCROLL_SPEED = 400;
-            const HIT_WINDOW = 0.15;
             const AUDIO_LOOKAHEAD = 2.0;
+
+            // --- 判定ウィンドウ (秒) ---
+            const HIT_WINDOW_GOOD = 0.150;  // 150ms
+            const HIT_WINDOW_GREAT = 0.080; // 80ms
+            const HIT_WINDOW_PERFECT = 0.035; // 35ms (激ムズ)
+
+            // --- スコア設定 ---
+            const SCORE_PERFECT = 2000;
+            const SCORE_GREAT = 1000;
+            const SCORE_GOOD = 300;
+            const SCORE_MISS_PENALTY = 1000;
+            const COMBO_MULTIPLIER_BASE = 100; // コンボごとに加算されるボーナス
 
             let currentSongId = 1;
             let currentLevelId = 1;
@@ -384,7 +410,7 @@
             let isPlaying = false;
             let audioCtx;
             
-            let score=0, combo=0, noteCount=0;
+            let score=0, combo=0, maxCombo=0, noteCount=0;
             let nextNoteTime=0, noteIndex=0;
             let notes=[], particles=[];
             let chartInstance = null;
@@ -424,16 +450,25 @@
                 localStorage.setItem('df_v4_save', JSON.stringify(userData));
             }
 
-            // --- XP SYSTEM ---
+            // --- XP SYSTEM (REBALANCED) ---
+            // 2週間(14日)でLv99を目指すバランス
+            // 計算式: XP = 120 * (Lv^2)
+            // Lv99に必要なトータルXP: 120 * 99^2 = 1,176,120 XP
+            // 1日30分(約15曲)プレイ => 2週間で約210回プレイ
+            // 1プレイ平均5500XPとすると、1,155,000XP。ちょうど良い。
             function getLevelFromXP(xp) {
-                let lv = Math.floor(Math.sqrt(xp / 100)) + 1;
+                if (xp <= 0) return 1;
+                // 平方根を使って逆算
+                let lv = Math.floor(Math.sqrt(xp / 120));
+                if (lv < 1) lv = 1;
                 if (lv > 99) lv = 99;
                 return lv;
             }
 
             function getNextLevelXP(currentLv) {
                 if (currentLv >= 99) return "MAX";
-                return Math.pow(currentLv, 2) * 100;
+                // 次のレベルに必要なトータルXP = 120 * (Lv+1)^2
+                return Math.floor(120 * Math.pow(currentLv + 1, 2));
             }
 
             function addXP(amount) {
@@ -482,19 +517,27 @@
 
             function updateUI() {
                 const lv = getLevelFromXP(userData.totalXP);
-                const nextXP = getNextLevelXP(lv);
+                const nextTotalXP = getNextLevelXP(lv);
                 
                 setText('player-lvl', lv);
-                setText('total-xp', userData.totalXP);
-                setText('daily-text', userData.dailyXP);
+                setText('total-xp', userData.totalXP.toLocaleString());
                 
-                if (nextXP === "MAX") {
+                if (nextTotalXP === "MAX") {
                     setText('next-xp', "-");
                     setStyle('xp-bar', 'width', "100%");
                 } else {
-                    const prevXP = Math.pow(lv-1, 2) * 100;
-                    const progress = (userData.totalXP - prevXP) / (nextXP - prevXP);
-                    setText('next-xp', (nextXP - userData.totalXP));
+                    // 現在のレベル帯での進捗率を表示
+                    const prevTotalXP = Math.floor(120 * Math.pow(lv, 2));
+                    const range = nextTotalXP - prevTotalXP;
+                    const currentInLevel = userData.totalXP - prevTotalXP;
+                    
+                    // レベル1の時のために調整
+                    const safeRange = range <= 0 ? (nextTotalXP) : range;
+                    const safeCurrent = range <= 0 ? userData.totalXP : currentInLevel;
+
+                    const progress = Math.max(0, Math.min(1, safeCurrent / safeRange));
+                    
+                    setText('next-xp', (nextTotalXP - userData.totalXP).toLocaleString());
                     setStyle('xp-bar', 'width', (progress * 100) + "%");
                 }
 
@@ -644,13 +687,34 @@
                 ctx.shadowBlur = 10; ctx.shadowColor = "white"; ctx.fillRect(judgeX, 0, 2, canvas.height); ctx.shadowBlur = 0;
 
                 const now = audioCtx.currentTime;
+                
+                // メモリリーク対策: 画面外に消えた古いノーツを配列から削除
+                if (notes.length > 0) {
+                    // processed かつ 時間がかなり経過しているものを削除
+                    if (notes[0].processed && (now - notes[0].targetTime) > 2.0) {
+                        notes.shift(); 
+                    }
+                }
+
                 notes.forEach((note) => {
                     const timeDiff = note.time - now;
                     const x = judgeX + (timeDiff * SCROLL_SPEED);
+                    
+                    // --- MISS処理 ---
                     if ((note.targetTime - now) * SCROLL_SPEED < -80 && !note.processed) {
-                        note.processed = true; combo = 0; 
-                        setText('hud-combo', "0 COMBO");
+                        note.processed = true;
+                        
+                        // ペナルティ発動
+                        combo = 0;
+                        score = Math.max(0, score - SCORE_MISS_PENALTY);
+                        
+                        setText('hud-score', score.toLocaleString());
+                        setText('hud-combo', "MISS...");
+                        
+                        // 視覚的フィードバック
+                        showFeedback("MISS", "#555", "-1000 PTS");
                     }
+
                     if (x > window.innerWidth) return;
                     if (!note.hit) {
                         const color = note.type === 1 ? '#f05' : '#0ff';
@@ -672,39 +736,78 @@
                 ctx.globalAlpha = 1;
             }
 
+            // --- INPUT HANDLING ---
             function handleInput(type) {
                 if(!isPlaying || !audioCtx) return;
                 const now = audioCtx.currentTime;
+                
+                // タップ音
                 const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
                 osc.frequency.setValueAtTime(type===1?880:440, now);
                 g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.01, now+0.1);
                 osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now+0.1);
 
+                // レーン光らせる
                 const lane = document.getElementById(type === 1 ? 'top-lane' : 'bottom-lane');
                 if(lane) { lane.style.background = type === 1 ? 'rgba(255,0,80,0.2)' : 'rgba(0,255,255,0.2)'; setTimeout(() => lane.style.background = '', 100); }
 
                 let target = null, minDiff = 999, rawDiff = 0;
+                
+                // 最も近い未処理ノートを探す
                 for(let n of notes) {
                     if(n.processed || n.type !== type) continue;
                     const diff = now - n.targetTime; 
                     const absDiff = Math.abs(diff);
-                    if(absDiff < HIT_WINDOW && absDiff < minDiff) { 
+                    
+                    if(absDiff < HIT_WINDOW_GOOD && absDiff < minDiff) { 
                         minDiff = absDiff; target = n; rawDiff = diff;
                     }
                 }
 
                 if(target) {
                     target.hit = true; target.processed = true;
-                    const isPerf = minDiff < 0.05;
-                    score += isPerf ? 300 : 100; combo++;
-                    setText('hud-score', score);
-                    setText('hud-combo', combo + " COMBO");
+                    combo++;
+                    if(combo > maxCombo) maxCombo = combo;
+
+                    const comboBonus = combo * COMBO_MULTIPLIER_BASE;
+
+                    let judgeStr = "GOOD";
+                    let judgeColor = "#fff";
+                    let baseScore = SCORE_GOOD;
+
+                    if (minDiff < HIT_WINDOW_PERFECT) {
+                        judgeStr = "PERFECT";
+                        judgeColor = "#0ff";
+                        baseScore = SCORE_PERFECT;
+                    } else if (minDiff < HIT_WINDOW_GREAT) {
+                        judgeStr = "GREAT";
+                        judgeColor = "#0f0";
+                        baseScore = SCORE_GREAT;
+                    }
+
+                    const earned = baseScore + comboBonus;
+                    score += earned;
+
+                    const comboEl = document.getElementById('hud-combo');
+                    comboEl.innerText = combo + " COMBO";
+                    comboEl.style.transform = "scale(1.3)";
+                    setTimeout(() => comboEl.style.transform = "scale(1)", 100);
+
+                    setText('hud-score', score.toLocaleString());
                     
                     const ms = Math.round(rawDiff * 1000); 
                     const msText = (ms > 0 ? "+" : "") + ms + "ms";
-                    showFeedback(isPerf?"PERFECT":"GOOD", isPerf?"#fff":"#aaa", msText);
+                    showFeedback(judgeStr, judgeColor, msText);
 
-                    for(let i=0; i<10; i++) particles.push({x:window.innerWidth*0.2, y:target.y, vx:(Math.random()-0.5)*10, vy:(Math.random()-0.5)*10, life:1, color:type===1?'#f05':'#0ff'});
+                    const pCount = judgeStr === "PERFECT" ? 15 : (judgeStr === "GREAT" ? 10 : 5);
+                    for(let i=0; i<pCount; i++) particles.push({
+                        x:window.innerWidth*0.2, y:target.y, 
+                        vx:(Math.random()-0.5)*15, vy:(Math.random()-0.5)*15, 
+                        life:1, color:type===1?'#f05':'#0ff'
+                    });
+                } else {
+                    score = Math.max(0, score - 100);
+                    setText('hud-score', score.toLocaleString());
                 }
             }
 
@@ -741,19 +844,21 @@
                 s.buffer = b; s.connect(audioCtx.destination); s.start(0);
 
                 document.getElementById('start-screen').style.display = 'none';
-                document.getElementById('app-footer').style.display = 'none'; // Hide footer
-                document.getElementById('btn-help').style.display = 'none'; // Hide Help
+                document.getElementById('app-footer').style.display = 'none'; 
+                document.getElementById('btn-help').style.display = 'none'; 
                 document.getElementById('hud').style.display = 'block';
                 document.getElementById('menu-btn').style.display = 'block';
-                score=0; combo=0; notes=[]; noteIndex=0; isPlaying = true;
+                
+                score=0; combo=0; maxCombo=0; notes=[]; noteIndex=0; isPlaying = true;
+                noteCount = 0; // Reset note count for rank calculation
+                
                 setTimeout(() => { nextNoteTime = audioCtx.currentTime + 1.0; schedule(); draw(); }, 100);
             });
 
-            // ★修正: リセットボタンのイベントリスナー
             const resetBtn = document.getElementById('reset-btn');
             if(resetBtn) {
                 resetBtn.addEventListener('click', () => {
-                    if(confirm("本当にデータをリセットしますか？\n(レベルも1に戻ります)")) {
+                    if(confirm("データを完全に初期化しますか？")) {
                         localStorage.removeItem('df_v4_save');
                         location.reload();
                     }
@@ -766,19 +871,33 @@
                 document.getElementById('menu-btn').style.display = 'none';
                 
                 const k = `${currentSongId}-${currentLevelId}`;
-                const baseXp = Math.floor(score / 10);
+                const baseXp = Math.floor(score / 500); 
                 const earnedXp = baseXp * currentLevelId;
 
+                // --- ランク計算ロジック修正 ---
+                let r = "C";
+                if (noteCount > 0) {
+                    // 理論最大スコア（全ノーツPERFECT & フルコンボ）
+                    const maxComboBonus = (noteCount * (noteCount + 1) / 2) * COMBO_MULTIPLIER_BASE;
+                    const maxBaseScore = noteCount * SCORE_PERFECT;
+                    const theoreticalMaxScore = maxBaseScore + maxComboBonus;
+                    
+                    const achievementRate = (score / theoreticalMaxScore) * 100;
+                    
+                    if(achievementRate >= 95) r = "S";
+                    else if(achievementRate >= 80) r = "A";
+                    else if(achievementRate >= 60) r = "B";
+                }
+
                 if(!userData.levelStats[k] || score > userData.levelStats[k].highScore) {
-                    let r = "C";
-                    if(score > noteCount*300*0.9) r="S"; else if(score > noteCount*300*0.7) r="A"; else if(score > noteCount*300*0.5) r="B";
                     userData.levelStats[k] = { highScore: score, rank: r };
                 }
                 addXP(earnedXp);
 
                 document.getElementById('result-screen').style.display = 'flex';
-                setText('result-score', score);
-                setText('result-rank', userData.levelStats[k].rank);
+                setText('result-score', score.toLocaleString());
+                setText('res-combo', maxCombo);
+                setText('result-rank', r); // 計算したランクを表示
                 setText('res-base-xp', baseXp);
                 setText('res-bonus', currentLevelId);
                 setText('res-total-xp', earnedXp);
@@ -787,8 +906,8 @@
             document.getElementById('back-to-menu').addEventListener('click', () => {
                 document.getElementById('result-screen').style.display = 'none';
                 document.getElementById('start-screen').style.display = 'flex';
-                document.getElementById('app-footer').style.display = 'block'; // Show footer
-                document.getElementById('btn-help').style.display = 'flex'; // Show Help
+                document.getElementById('app-footer').style.display = 'block';
+                document.getElementById('btn-help').style.display = 'flex';
                 updateUI();
             });
 
